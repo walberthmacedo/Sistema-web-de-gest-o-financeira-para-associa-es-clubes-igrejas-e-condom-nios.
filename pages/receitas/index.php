@@ -1,0 +1,9 @@
+<?php
+/**
+ * Tesouraria Pro — Receitas (índice)
+ * Redireciona para a listagem.
+ */
+
+require_once __DIR__ . '/../../config/config.php';
+require_once __DIR__ . '/../../includes/functions.php';
+redirecionar(APP_BASE_URL . '/pages/receitas/listar.php');

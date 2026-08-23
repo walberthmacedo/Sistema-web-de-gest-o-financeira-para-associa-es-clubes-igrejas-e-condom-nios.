@@ -1,0 +1,16 @@
+# Dependências do Composer (instalar via `composer install`)
+/vendor/
+
+# Instalador/arquivo do Composer (opcional versionar o phar)
+composer.phar
+
+# Ambiente / segredos
+.env
+*.local.php
+
+# Uploads de comprovantes (não versionar arquivos enviados)
+/uploads/*
+!/uploads/.gitkeep
+
+# Logs
+*.log

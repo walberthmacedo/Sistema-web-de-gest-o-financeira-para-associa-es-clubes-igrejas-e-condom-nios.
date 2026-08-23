@@ -1,0 +1,28 @@
+/* ============================================================
+   Fundo animado global — .page-bg (camada fixa atrás do conteúdo)
+   Encapsula o mesh gradient + partículas e cobre a viewport inteira
+   de forma fixa, ficando atrás de toda a área de conteúdo autenticada.
+   ============================================================ */
+.page-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* O mesh e as partículas passam a preencher a camada fixa */
+.page-bg .mesh-bg {
+    position: absolute;
+    inset: 0;
+}
+
+.page-bg #particles-container {
+    position: absolute;
+    inset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* Mantém o fundo estático e sem partículas (particles.js já desativa) */
+    .page-bg { opacity: 0.85; }
+}

@@ -1,0 +1,55 @@
+# ============================================================
+# Tesouraria Pro - Proteção de pastas sensíveis
+# Bloqueia acesso direto via navegador a arquivos críticos.
+# ============================================================
+
+# Impede listagem de diretórios em toda a aplicação
+Options -Indexes
+
+# Protege pastas que não devem ser acessadas diretamente
+<DirectoryMatch "(config|includes|backups)">
+    Options -Indexes
+    Require all denied
+</DirectoryMatch>
+
+# Bloqueia acesso direto a qualquer arquivo PHP dentro de /config e /includes
+<FilesMatch "(^config/.*\.php$|^includes/.*\.php$)">
+    Require all denied
+</FilesMatch>
+
+# Impede execução de scripts PHP na pasta de uploads (segurança de arquivos enviados)
+<Directory "uploads">
+    php_flag engine off
+    Options -Indexes
+    <FilesMatch "\.(php|phtml|php3|php4|php5|phar)$">
+        Require all denied
+    </FilesMatch>
+</Directory>
+
+# Protege dependências do Composer (código de terceiros)
+<DirectoryMatch "(vendor)">
+    Options -Indexes
+    Require all denied
+</DirectoryMatch>
+
+# Protege o próprio arquivo .htaccess
+<Files ".htaccess">
+    Require all denied
+</Files>
+
+# ============================================================
+# Cabeçalhos de segurança HTTP
+# ============================================================
+<IfModule mod_headers.c>
+    # Impede que a página seja exibida em <iframe> (clickjacking)
+    Header always set X-Frame-Options "DENY"
+    # Evita que o navegador "adivinhe" o tipo de conteúdo (MIME sniffing)
+    Header always set X-Content-Type-Options "nosniff"
+    # Não envia a URL de origem para outros domínios
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    # Proteção XSS legada (complementar; o CSP é a defesa principal)
+    Header always set X-XSS-Protection "1; mode=block"
+    # Content Security Policy básica: restringe origens de script/estilo/imagens
+    # e trava form-action e base-uri ao próprio domínio (defesa em profundidade ao CSRF).
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'"
+</IfModule>

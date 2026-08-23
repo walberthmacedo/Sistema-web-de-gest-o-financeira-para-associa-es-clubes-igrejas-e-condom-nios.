@@ -1,0 +1,2171 @@
+/* ============================================================
+   Tesouraria Pro — Estilos customizados
+   Paleta: azul petróleo (#0d3b4c) como cor primária.
+   Contraste AA mantido (texto branco sobre fundos escuros).
+   ============================================================ */
+
+:root {
+    --tp-primary: #0d3b4c;        /* azul petróleo */
+    --tp-primary-dark: #092a36;   /* tom mais escuro p/ sidebar */
+    --tp-primary-darker: #061d26;
+    --tp-accent: #2a9d8f;         /* verde-teal p/ destaque ativo (AA com branco) */
+    --tp-accent-soft: rgba(42, 157, 143, 0.18);
+    --tp-bg: #f4f6f8;
+    --tp-text: #1f2d35;
+    --tp-text-muted: #6c7a82;
+    --tp-border: #e2e8ec;
+    --tp-sidebar-width: 260px;
+    --tp-topbar-height: 60px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background-color: var(--tp-bg);
+    color: var(--tp-text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+a { text-decoration: none; }
+
+/* -------------------- Topbar -------------------- */
+.topbar {
+    height: var(--tp-topbar-height);
+    background-color: var(--tp-primary);
+    color: #fff;
+    padding: 0 1rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    z-index: 1030;
+}
+
+.topbar .navbar-brand,
+.topbar a,
+.topbar .text-reset { color: #fff; }
+
+.topbar .navbar-brand:hover { color: #fff; }
+
+.topbar .text-secondary { color: #c6d3d9 !important; }
+
+.topbar .avatar-initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--tp-accent);
+    color: #fff;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.topbar .dropdown-menu { font-size: 0.9rem; }
+
+/* Header sticky inteligente (mostrar/esconder ao rolar) */
+.smart-header { will-change: transform; }
+@media (min-width: 992px) {
+    /* Evita o "vão" de 60px no topo quando o header está escondido */
+    body.header-hidden .sidebar { top: 0; }
+}
+
+.btn-sidebar-toggle {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 1.4rem;
+    line-height: 1;
+    padding: 0.25rem 0.5rem;
+}
+.btn-sidebar-toggle:hover { color: #fff; opacity: 0.85; }
+
+/* ============================================================
+   Menu Hambúrguer Animado — #menu-toggle
+   Ícone de 3 linhas que vira "X" com transform: rotate()/translateY()
+   + opacity nas linhas, controlado pela classe .is-active (alternada
+   em sincronia com a abertura/fechamento do offcanvas da sidebar).
+   A lógica de roteamento/navegação (Bootstrap Offcanvas) NÃO é alterada;
+   apenas escutamos os eventos do offcanvas para espelhar o estado.
+   ============================================================ */
+.hamburger {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    width: 24px;
+    height: 18px;
+}
+.hamburger__line {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+    transform-origin: center;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.3s ease;
+    will-change: transform, opacity;
+}
+
+/* Estado ativo: linha 1 desce e gira 45°, linha 2 some, linha 3 sobe e gira -45° */
+#menu-toggle.is-active .hamburger__line:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+}
+#menu-toggle.is-active .hamburger__line:nth-child(2) {
+    opacity: 0;
+}
+#menu-toggle.is-active .hamburger__line:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+}
+
+/* Sincroniza a transição do offcanvas mobile (slide/fade) com a mesma
+   curva cúbica do ícone, para coexistirem de forma coesa. */
+@media (max-width: 991.98px) {
+    #sidebar.offcanvas {
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                    visibility 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hamburger__line {
+        transition: opacity 0.2s ease;
+    }
+    #menu-toggle.is-active .hamburger__line:nth-child(1),
+    #menu-toggle.is-active .hamburger__line:nth-child(3) {
+        transition: none;
+    }
+}
+
+/* ============================================================
+   Mega Menu / Dropdowns — transição premium
+   Melhora os dropdowns existentes (Bootstrap) e oferece um
+   componente de mega menu reutilizável (.mega).
+
+   - Dropdowns Bootstrap (.dropdown-menu): ganham entrada suave
+     opacity + translateY(-8px)→0 + leve scale, via @keyframes
+     disparada pela classe .show (sem reescrever a lógica do BS).
+   - .mega: painel anima opacity/transform E altura dinâmica via
+     scrollHeight (medição em JS), evitando saltos. O script SÓ
+     adiciona classes e escuta hover/click — NÃO decide qual
+     submenu abre para qual categoria (isso é declarado no HTML
+     via data-mega-sub).
+   - Fecha suavemente ao clicar fora ou Esc, mantendo aria-expanded.
+   ============================================================ */
+
+/* Dropdowns Bootstrap existentes: entrada premium */
+.dropdown-menu {
+    transform-origin: top center;
+}
+.dropdown-menu.show {
+    animation: dd-premium-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes dd-premium-in {
+    from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------------- Componente .mega ---------------- */
+.mega {
+    position: relative;
+}
+.mega__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: pointer;
+}
+.mega__caret {
+    transition: transform 0.3s ease;
+    font-size: 0.7em;
+}
+.mega.is-open .mega__caret {
+    transform: rotate(180deg);
+}
+
+.mega__panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 1080;
+    min-width: 540px;
+    background: #fff;
+    color: var(--tp-text);
+    border: 1px solid var(--tp-border);
+    border-radius: 0.85rem;
+    box-shadow: 0 18px 50px rgba(13, 59, 76, 0.18);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+    transform-origin: top left;
+    transition:
+        opacity 0.26s ease,
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform, height;
+}
+.mega.is-open .mega__panel {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+.mega__panel[hidden] {
+    display: none;
+}
+
+.mega__inner {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem;
+}
+.mega__tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    flex-shrink: 0;
+    min-width: 160px;
+    border-right: 1px solid var(--tp-border);
+    padding-right: 0.5rem;
+}
+.mega__tab {
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    font-weight: 500;
+    color: var(--tp-text);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.mega__tab:hover,
+.mega__tab:focus-visible,
+.mega__tab.is-active {
+    background: var(--tp-accent-soft);
+    color: var(--tp-primary);
+    outline: none;
+}
+.mega__tab.is-active {
+    font-weight: 600;
+}
+
+.mega__subs {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.mega__sub {
+    display: none;
+}
+.mega__sub.is-active {
+    display: block;
+}
+.mega__sub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 1rem;
+}
+.mega__item {
+    display: block;
+    padding: 0.5rem 0.6rem;
+    border-radius: 0.5rem;
+    color: var(--tp-text);
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.mega__item:hover,
+.mega__item:focus-visible {
+    background: var(--tp-accent-soft);
+    color: var(--tp-primary);
+    outline: none;
+}
+.mega__titulo {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--tp-text-muted);
+    margin: 0.25rem 0.6rem 0.35rem;
+}
+
+/* Tema escuro */
+[data-theme="dark"] .mega__panel {
+    background: #16262e;
+    color: #e6edf1;
+    border-color: var(--tp-border);
+}
+[data-theme="dark"] .mega__tab,
+[data-theme="dark"] .mega__item { color: #e6edf1; }
+
+@media (prefers-reduced-motion: reduce) {
+    .dropdown-menu.show { animation: none; }
+    .mega__panel {
+        transition: opacity 0.18s ease;
+    }
+    .mega.is-open .mega__panel { transform: none; }
+    .mega__caret { transition: none; }
+}
+
+/* ============================================================
+   Indicador de Navegação Deslizante — [data-nav-slider]
+   Um único elemento absoluto compartilhado (.nav-slider__indicator)
+   desliza suavemente entre os itens do menu conforme hover/focus,
+   e retorna ao item realmente ativo ao sair. Efeito "liquid" com
+   spring (cubic-bezier com overshoot).
+
+   Posição/largura calculadas via getBoundingClientRect(); animação
+   com transform: translateX() + scaleX (underline). Não altera links
+   reais nem o roteamento — apenas adiciona/posiciona o indicador.
+
+   Marcação: <ul class="nav nav-tabs nav-slider" data-nav-slider>…
+   O indicador é criado via JS (aria-hidden), então não é preciso
+   escrevê-lo no HTML.
+   ============================================================ */
+.nav-slider {
+    position: relative;
+}
+.nav-slider__indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100px;                 /* largura-base para scaleX */
+    height: 3px;
+    background: var(--tp-accent);
+    border-radius: 3px;
+    transform-origin: left center;
+    transform: translateX(0) scaleX(0);
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); /* spring */
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform;
+}
+/* Mantém os links acima do indicador */
+.nav-slider .nav-link {
+    position: relative;
+    z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-slider__indicator {
+        transition: none;
+    }
+}
+
+/* ============================================================
+   Modais com Transições Suaves (aprimora os modais Bootstrap)
+   O Bootstrap já cuida de focus trap, Esc, fechar no backdrop e de
+   aguardar transitionend antes de aplicar display:none. Aqui apenas
+   elevamos a experiência:
+     - backdrop com fade + leve backdrop-filter: blur()
+     - modal entrando com opacity + scale(0.95→1) + translateY
+   Classes de estado (.modal--entering/visible/leaving) são acopladas
+   aos eventos do Bootstrap via modal-premium.js (sem reescrever a
+   lógica de abrir/fechar). reduced-motion -> fade instantâneo.
+   ============================================================ */
+.modal.fade:not(.modal--state-driven) .modal-dialog {
+    transform: translateY(16px) scale(0.95);
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.28s ease;
+    will-change: transform, opacity;
+}
+.modal.show:not(.modal--state-driven) .modal-dialog {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}
+
+/* Variante dirigida pelas classes de estado (.modal--entering/visible/leaving).
+   O Bootstrap ainda controla display/show; a animação é 100% das classes de
+   estado (adicionadas em modal-premium.js), não do .show. */
+.modal--state-driven .modal-dialog {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.28s ease;
+    will-change: transform, opacity;
+}
+.modal--state-driven.modal--entering .modal-dialog,
+.modal--state-driven.modal--visible .modal-dialog {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+.modal--state-driven.modal--leaving .modal-dialog {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+}
+
+.modal-backdrop {
+    background-color: rgba(6, 29, 38, 0.5);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    transition: opacity 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal.fade .modal-dialog {
+        transform: none;
+        transition: opacity 0.15s ease;
+    }
+    .modal-backdrop {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* -------------------- Layout body -------------------- */
+.app-body {
+    display: flex;
+    align-items: stretch;
+    min-height: calc(100vh - var(--tp-topbar-height));
+}
+
+/* -------------------- Sidebar -------------------- */
+.sidebar {
+    width: var(--tp-sidebar-width);
+    background-color: #ffffff;
+    color: var(--tp-text);
+    border-right: 1px solid var(--tp-border);
+    flex-shrink: 0;
+}
+
+@media (min-width: 992px) {
+    .sidebar {
+        position: sticky;
+        top: var(--tp-topbar-height);
+        height: calc(100vh - var(--tp-topbar-height));
+        overflow-y: auto;
+    }
+}
+
+.sidebar-body { display: flex; flex-direction: column; }
+
+.sidebar .nav-pills { --bs-nav-pills-link-active-bg: transparent; }
+
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    color: var(--tp-text-muted);
+    padding: 0.8rem 1.25rem;
+    border-left: 3px solid transparent;
+    border-radius: 0;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(13, 59, 76, 0.06);
+    color: var(--tp-primary);
+}
+
+.sidebar .nav-link.active {
+    background-color: var(--tp-accent-soft);
+    color: var(--tp-primary);
+    border-left-color: var(--tp-accent);
+}
+
+.sidebar .nav-link i { font-size: 1.15rem; }
+
+/* -------------------- Conteúdo -------------------- */
+.content {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 1.5rem;
+}
+
+.content-inner { max-width: 1400px; margin: 0 auto; }
+
+/* -------------------- Rodapé -------------------- */
+.app-footer {
+    background-color: #fff;
+    border-top: 1px solid var(--tp-border);
+    padding: 1rem 1.5rem;
+    font-size: 0.85rem;
+}
+
+/* -------------------- Auxiliares -------------------- */
+.text-secondary { color: var(--tp-text-muted) !important; }
+
+.card { border: 1px solid var(--tp-border); border-radius: 0.5rem; }
+.btn-primary, .bg-primary {
+    background-color: var(--tp-primary) !important;
+    border-color: var(--tp-primary) !important;
+}
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--tp-primary-dark) !important;
+    border-color: var(--tp-primary-dark) !important;
+}
+.btn-outline-primary {
+    color: var(--tp-primary);
+    border-color: var(--tp-primary);
+}
+.btn-outline-primary:hover {
+    background-color: var(--tp-primary);
+    color: #fff;
+}
+
+/* Ajuste de foco acessível */
+a:focus-visible, .btn:focus-visible, .nav-link:focus-visible {
+    outline: 2px solid var(--tp-accent);
+    outline-offset: 2px;
+}
+
+/* ============================================================
+   Busca global (navbar)
+   ============================================================ */
+.busca-global { max-width: 520px; }
+.busca-global .form-control:focus { box-shadow: none; border-color: var(--tp-border); }
+
+.busca-resultados {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    z-index: 1080;
+    max-height: 380px;
+    overflow-y: auto;
+}
+.busca-resultados.show { display: block; }
+
+.busca-grupo-titulo {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--tp-text-muted);
+    padding: 0.4rem 0.75rem;
+    background: var(--tp-bg);
+    border-bottom: 1px solid var(--tp-border);
+}
+.busca-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.45rem 0.75rem;
+    text-decoration: none;
+    color: var(--tp-text);
+    border-bottom: 1px solid #f1f3f4;
+}
+.busca-item:last-child { border-bottom: 0; }
+.busca-item:hover, .busca-item:focus {
+    background: var(--tp-accent-soft);
+    color: var(--tp-primary);
+}
+.busca-item .bi { color: var(--tp-primary); flex-shrink: 0; }
+.busca-titulo { font-weight: 500; }
+.busca-sub {
+    margin-left: auto;
+    color: var(--tp-text-muted);
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+.busca-vazio { padding: 0.75rem; color: var(--tp-text-muted); font-size: 0.9rem; }
+
+@media (max-width: 767.98px) {
+    .busca-sub { display: none; }
+}
+
+/* ============================================================
+   Refinos responsivos
+   ============================================================ */
+@media (max-width: 991.98px) {
+    .content { padding: 1rem; }
+    /* Em telas pequenas a sidebar vira offcanvas (já tratada pelo Bootstrap);
+       garantimos largura total útil do conteúdo. */
+    .sidebar { width: 100%; }
+}
+
+@media (max-width: 575.98px) {
+    .content { padding: 0.75rem; }
+    .h3 { font-size: 1.3rem; }
+    .content-inner { padding: 0; }
+}
+
+/* Tabelas com scroll horizontal em vez de quebrar o layout */
+.table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Spinner compacto dentro de botões */
+.btn .spinner-border {
+    width: 1rem;
+    height: 1rem;
+    border-width: 0.15em;
+    vertical-align: -0.125em;
+}
+
+/* Transição suave ao trocar de tema */
+body, .card, .topbar, .sidebar, .dropdown-menu, .modal-content, .form-control, .form-select {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* ============================================================
+   Modo escuro (ativado via data-theme="dark" no <html>)
+   ============================================================ */
+[data-theme="dark"] {
+    --tp-bg: #0f1920;
+    --tp-text: #e6edf1;
+    --tp-text-muted: #93a4ad;
+    --tp-border: #233641;
+    --tp-primary-dark: #081f29;
+    --tp-primary-darker: #05161d;
+    --tp-accent-soft: rgba(42, 157, 143, 0.22);
+
+    /* Sobrepõe variáveis do Bootstrap para escurecer componentes */
+    --bs-body-bg: #0f1920;
+    --bs-body-color: #e6edf1;
+    --bs-border-color: #233641;
+    --bs-secondary-bg: #16262e;
+    --bs-tertiary-bg: #16262e;
+    --bs-emphasis-color: #ffffff;
+    --bs-link-color: #4fc4b6;
+    --bs-link-hover-color: #6fd6c9;
+}
+
+[data-theme="dark"] body { background-color: var(--tp-bg); color: var(--tp-text); }
+
+[data-theme="dark"] .card { background-color: #16262e; border-color: var(--tp-border); }
+[data-theme="dark"] .card-header { background-color: #16262e; border-color: var(--tp-border); color: var(--tp-text); }
+
+[data-theme="dark"] .table { color: var(--tp-text); --bs-table-bg: transparent; }
+[data-theme="dark"] .table-light,
+[data-theme="dark"] .table thead.table-light th { background-color: #1b2c34; color: var(--tp-text); }
+[data-theme="dark"] .table-hover > tbody > tr:hover { --bs-table-accent-bg: rgba(255, 255, 255, 0.04); }
+
+[data-theme="dark"] .modal-content { background-color: #16262e; color: var(--tp-text); }
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer { border-color: var(--tp-border); }
+
+[data-theme="dark"] .dropdown-menu { background-color: #16262e; color: var(--tp-text); border-color: var(--tp-border); }
+[data-theme="dark"] .dropdown-item { color: var(--tp-text); }
+[data-theme="dark"] .dropdown-item:hover,
+[data-theme="dark"] .dropdown-item:focus { background-color: var(--tp-accent-soft); color: #fff; }
+
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select { background-color: #0f1920; color: var(--tp-text); border-color: var(--tp-border); }
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus { background-color: #0f1920; color: var(--tp-text); border-color: var(--tp-accent); }
+[data-theme="dark"] .form-control::placeholder { color: var(--tp-text-muted); }
+
+[data-theme="dark"] .sidebar {
+    background-color: var(--tp-primary-darker);
+    color: #e7eef1;
+    border-right-color: var(--tp-border);
+}
+[data-theme="dark"] .sidebar .nav-link { color: #cdd9de; }
+[data-theme="dark"] .sidebar .nav-link:hover { background-color: var(--tp-primary-dark); color: #fff; }
+[data-theme="dark"] .sidebar .nav-link.active { background-color: var(--tp-accent-soft); color: #fff; border-left-color: var(--tp-accent); }
+
+[data-theme="dark"] .busca-resultados { background-color: #16262e; color: var(--tp-text); border-color: var(--tp-border); }
+
+[data-theme="dark"] .app-footer { background-color: #16262e; border-color: var(--tp-border); color: var(--tp-text-muted); }
+
+[data-theme="dark"] .alert { color: var(--tp-text); background-color: #16262e; border-color: var(--tp-border); }
+[data-theme="dark"] .alert .alert-link { color: inherit; }
+[data-theme="dark"] .alert-heading { color: inherit; }
+[data-theme="dark"] .alert-success { color: #a7f3d0; background-color: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); }
+[data-theme="dark"] .alert-danger,
+[data-theme="dark"] .alert-error { color: #fecaca; background-color: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); }
+[data-theme="dark"] .alert-warning { color: #fde68a; background-color: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.45); }
+[data-theme="dark"] .alert-info { color: #bae6fd; background-color: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); }
+[data-theme="dark"] .alert-primary { color: #a5f3fc; background-color: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.45); }
+
+/* Cabeçalhos de card com bg-white devem respeitar o tema escuro (o .bg-white
+   do Bootstrap usa !important e deixaria o título claro ilegível sobre branco) */
+[data-theme="dark"] .card-header.bg-white { background-color: #16262e !important; color: var(--tp-text) !important; }
+
+[data-theme="dark"] .pagination .page-link { background-color: #16262e; color: var(--tp-text); border-color: var(--tp-border); }
+[data-theme="dark"] .pagination .page-item.active .page-link { background-color: var(--tp-primary); border-color: var(--tp-primary); color: #fff; }
+[data-theme="dark"] .pagination .page-item.disabled .page-link { background-color: #16262e; color: var(--tp-text-muted); }
+
+[data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%); }
+
+[data-theme="dark"] .text-secondary { color: var(--tp-text-muted) !important; }
+
+/* ============================================================
+   Scroll Snap suave (propriedades nativas, sem dependência de JS)
+   data-snap-container > data-snap-section
+   ============================================================ */
+[data-snap-container] {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    overflow-y: scroll;
+    height: 100vh;
+    scrollbar-width: none;       /* Firefox */
+    -ms-overflow-style: none;   /* IE/Edge legado */
+}
+[data-snap-container]::-webkit-scrollbar { display: none; }
+
+[data-snap-section] {
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;   /* não prende o usuário em seções com scroll interno */
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Dots indicadores de seção ativa (criados via snap.js) */
+.snap-dots {
+    position: fixed;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1500;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.snap-dot {
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(13, 59, 76, 0.35);
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.snap-dot.is-active {
+    background: var(--tp-accent);
+    transform: scale(1.35);
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-snap-container] { scroll-behavior: auto; }
+    .snap-dot { transition: none; }
+}
+
+/* ============================================================
+   Parallax multicamadas ([data-parallax] / [data-parallax-speed])
+   ============================================================ */
+[data-parallax] {
+    position: relative;
+    overflow: hidden;
+}
+
+[data-parallax-speed] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: auto; /* gerenciado via JS (ligado só perto da viewport) */
+    pointer-events: none;
+}
+
+/* ============================================================
+   Scroll Reveal (IntersectionObserver)
+   Elementos com [data-reveal] ficam ocultos SOMENTE quando a classe
+   .reveal-enabled está presente no <html> (adicionada via JS). Se o JS
+   falhar, permanecem visíveis. Respeita prefers-reduced-motion.
+   ============================================================ */
+.reveal-enabled [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity var(--reveal-dur, 600ms) ease,
+                transform var(--reveal-dur, 600ms) ease;
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+}
+
+/* Direções de deslocamento inicial */
+.reveal-enabled [data-reveal][data-reveal-direction="down"]  { transform: translateY(-24px); }
+.reveal-enabled [data-reveal][data-reveal-direction="left"]  { transform: translateX(24px); }
+.reveal-enabled [data-reveal][data-reveal-direction="right"] { transform: translateX(-24px); }
+
+/* Estado revelado (sobrepõe qualquer direção) */
+.reveal-enabled [data-reveal].revealed {
+    opacity: 1;
+    transform: none;
+}
+
+/* ============================================================
+   Morph Icon — <morph-icon> (cross-fade + desenho por stroke-dashoffset)
+   Recebe os estados via data-icon-from / data-icon-to (ex.: menu/x, play/pause,
+   heart/heart-filled). O clique apenas alterna o estado visual; NÃO impede o
+   handler de negócio já existente (propagação mantida).
+   ============================================================ */
+morph-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+morph-icon .mi-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+morph-icon path {
+    transition: opacity var(--morph-dur, 400ms) ease,
+                stroke-dashoffset var(--morph-dur, 400ms) ease;
+}
+
+morph-icon .mi-from { opacity: 1; }
+
+morph-icon .mi-to {
+    opacity: 0;
+    stroke-dasharray: var(--mi-len, 0);
+    stroke-dashoffset: var(--mi-len, 0);
+}
+
+morph-icon.is-to .mi-from { opacity: 0; }
+
+morph-icon.is-to .mi-to {
+    opacity: 1;
+    stroke-dashoffset: 0;
+}
+
+/* ============================================================
+   Glassmorphism — .glass-card (vidro fosco)
+   Sem exigir mudança de estrutura HTML; aplica-se como classe utilitária.
+   ============================================================ */
+.glass-card {
+    position: relative;
+    /* Camada de overlay leve (tint) que garante contraste AA sobre o blur */
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.42));
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(13, 59, 76, 0.18);
+    color: var(--tp-text);
+}
+
+/* Borda sutil com gradiente translúcido (técnica de máscara) */
+.glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.05));
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+[data-theme="dark"] .glass-card {
+    background: linear-gradient(135deg, rgba(20, 38, 46, 0.55), rgba(10, 29, 38, 0.42));
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    color: #e7eef1;
+}
+
+[data-theme="dark"] .glass-card::before {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.03));
+}
+
+/* Fallback para navegadores sem suporte a backdrop-filter */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .glass-card {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: rgba(255, 255, 255, 0.94);
+    }
+    [data-theme="dark"] .glass-card {
+        background: rgba(20, 38, 46, 0.96);
+    }
+}
+
+/* ============================================================
+   Tilt 3D — [data-tilt]
+   Inclinação conforme o cursor + brilho especular (::after).
+   O card inteiro NUNCA recebe pointer-events: none.
+   ============================================================ */
+[data-tilt] {
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+[data-tilt]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+        circle at var(--tilt-glare-x, 50%) var(--tilt-glare-y, 50%),
+        rgba(255, 255, 255, 0.35),
+        rgba(255, 255, 255, 0) 45%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+    z-index: 3;
+}
+
+[data-tilt].is-tilting::after {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    morph-icon path { transition: none !important; }
+}
+
+/* ============================================================
+   Transição de tema (light/dark) suave
+   ============================================================ */
+
+/* Fallback para navegadores sem View Transitions API:
+   transição suave de cor durante a troca de tema. */
+.tp-theme-anim,
+.tp-theme-anim * {
+    transition: background-color 350ms ease, color 350ms ease, border-color 350ms ease !important;
+}
+
+/* View Transitions API: clareamento circular a partir do botão de toggle.
+   O "novo" tema é revelado por um círculo que expande; o "antigo" permanece
+   por baixo (sem cross-fade). */
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+
+    ::view-transition-new(root) {
+        animation: tp-circle-reveal 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        clip-path: circle(0 at var(--tp-toggle-x, 50%) var(--tp-toggle-y, 50%));
+    }
+
+    @keyframes tp-circle-reveal {
+        to {
+            clip-path: circle(var(--tp-toggle-r, 150%) at var(--tp-toggle-x, 50%) var(--tp-toggle-y, 50%));
+        }
+    }
+}
+
+/* ============================================================
+   Ripple effect (onda expansiva) em botões/elements .ripple-effect
+   ============================================================ */
+
+/* Classe utilitária aplicada via JS: conteúdo relativo + cortado */
+.ripple-host {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Onda gerada dinamicamente dentro do elemento-alvo */
+.ripple-wave {
+    position: absolute;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.4;
+    pointer-events: none;
+    transform: scale(0);
+    transform-origin: center;
+    z-index: 0;
+    will-change: transform, opacity;
+}
+
+/* Fallback para navegadores sem Web Animations API */
+@keyframes ripple-expand {
+    to { transform: scale(2.4); opacity: 0; }
+}
+.ripple-anim {
+    animation: ripple-expand 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Respeita usuários que preferem menos movimento: leve destaque */
+@media (prefers-reduced-motion: reduce) {
+    .ripple-wave {
+        opacity: 0.25;
+        transition: opacity 400ms ease;
+        animation: none !important;
+    }
+    .ripple-wave.ripple-reduced {
+        animation: ripple-fade 500ms ease forwards !important;
+    }
+    @keyframes ripple-fade {
+        from { opacity: 0.25; }
+        to { opacity: 0; }
+    }
+}
+
+/* ============================================================
+   Cards com Hover Reveal — [data-hover-reveal]
+   Um overlay animado revela informações extras (descrição, CTA,
+   tags) quando o card é "hovered" ou recebe foco via teclado
+   (:focus-within). Em telas touch, o mesmo estado é ativado pela
+   classe .is-revealed (alternada por hover-reveal.js no toque).
+
+   HTML esperado:
+     <article class="card" data-hover-reveal>
+       <img class="hr-media" ...>            (conteúdo base visível)
+       <div class="hr-overlay">
+         <p class="hr-item">descrição</p>     (cada .hr-item recebe stagger)
+         <ul class="hr-item hr-tags">...</ul>
+         <a class="hr-item btn ...">CTA</a>   (link/botão real, clicável)
+       </div>
+     </article>
+
+   Regras de acessibilidade:
+   - :focus-within abre o overlay (não só :hover).
+   - O overlay tem pointer-events:none quando fechado, então NÃO
+     bloqueia links/botões reais do conteúdo base do card.
+   - Quando aberto (hover/focus/touch), pointer-events:auto para
+     permitir a interação com o CTA interno.
+   ============================================================ */
+[data-hover-reveal] {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;                 /* empilhamento próprio p/ o overlay */
+    --hr-dur: 420ms;
+    --hr-stagger: 50ms;                 /* 40–60ms entre itens */
+    --hr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Overlay que cobre o card (fundo escurecido com gradiente p/ AA) */
+[data-hover-reveal] .hr-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 1.1rem;
+    color: #fff;
+    background: linear-gradient(
+        to top,
+        rgba(13, 59, 76, 0.94) 0%,
+        rgba(13, 59, 76, 0.72) 55%,
+        rgba(13, 59, 76, 0.15) 100%
+    );
+    /* Estado fechado: recortado via clip-path + transparente */
+    clip-path: inset(100% 0 0 0);
+    opacity: 0;
+    pointer-events: none;               /* não intercepta o conteúdo base */
+    transition: clip-path var(--hr-dur) var(--hr-ease),
+                opacity calc(var(--hr-dur) * 0.8) ease;
+    will-change: clip-path, opacity;
+}
+
+/* Estados de abertura: hover, foco dentro (teclado) ou toggle touch */
+[data-hover-reveal]:hover .hr-overlay,
+[data-hover-reveal]:focus-within .hr-overlay,
+[data-hover-reveal].is-revealed .hr-overlay {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    pointer-events: auto;               /* revelado: CTA/links internos clicáveis */
+}
+
+/* Variantes de direção do recorte (clip-path) — opcional via valor */
+[data-hover-reveal="top"] .hr-overlay    { clip-path: inset(0 0 100% 0); }
+[data-hover-reveal="left"] .hr-overlay   { clip-path: inset(0 100% 0 0); }
+[data-hover-reveal="right"] .hr-overlay  { clip-path: inset(0 0 0 100%); }
+[data-hover-reveal="top"]:hover .hr-overlay,
+[data-hover-reveal="top"]:focus-within .hr-overlay,
+[data-hover-reveal="top"].is-revealed .hr-overlay,
+[data-hover-reveal="left"]:hover .hr-overlay,
+[data-hover-reveal="left"]:focus-within .hr-overlay,
+[data-hover-reveal="left"].is-revealed .hr-overlay,
+[data-hover-reveal="right"]:hover .hr-overlay,
+[data-hover-reveal="right"]:focus-within .hr-overlay,
+[data-hover-reveal="right"].is-revealed .hr-overlay {
+    clip-path: inset(0 0 0 0);
+}
+
+/* Itens internos: entram via translateY + opacity (stagger em CSS puro) */
+[data-hover-reveal] .hr-item {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity calc(var(--hr-dur) * 0.85) ease,
+                transform var(--hr-dur) var(--hr-ease);
+    will-change: opacity, transform;
+}
+
+[data-hover-reveal]:hover .hr-item,
+[data-hover-reveal]:focus-within .hr-item,
+[data-hover-reveal].is-revealed .hr-item {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Stagger: cada item entra ~50ms após o anterior (só na abertura) */
+[data-hover-reveal]:hover .hr-item:nth-child(1),
+[data-hover-reveal]:focus-within .hr-item:nth-child(1),
+[data-hover-reveal].is-revealed .hr-item:nth-child(1) { transition-delay: calc(var(--hr-stagger) * 0); }
+[data-hover-reveal]:hover .hr-item:nth-child(2),
+[data-hover-reveal]:focus-within .hr-item:nth-child(2),
+[data-hover-reveal].is-revealed .hr-item:nth-child(2) { transition-delay: calc(var(--hr-stagger) * 1); }
+[data-hover-reveal]:hover .hr-item:nth-child(3),
+[data-hover-reveal]:focus-within .hr-item:nth-child(3),
+[data-hover-reveal].is-revealed .hr-item:nth-child(3) { transition-delay: calc(var(--hr-stagger) * 2); }
+[data-hover-reveal]:hover .hr-item:nth-child(4),
+[data-hover-reveal]:focus-within .hr-item:nth-child(4),
+[data-hover-reveal].is-revealed .hr-item:nth-child(4) { transition-delay: calc(var(--hr-stagger) * 3); }
+[data-hover-reveal]:hover .hr-item:nth-child(5),
+[data-hover-reveal]:focus-within .hr-item:nth-child(5),
+[data-hover-reveal].is-revealed .hr-item:nth-child(5) { transition-delay: calc(var(--hr-stagger) * 4); }
+[data-hover-reveal]:hover .hr-item:nth-child(6),
+[data-hover-reveal]:focus-within .hr-item:nth-child(6),
+[data-hover-reveal].is-revealed .hr-item:nth-child(6) { transition-delay: calc(var(--hr-stagger) * 5); }
+
+/* Tags dentro do overlay (estilização leve, herda cor do overlay) */
+[data-hover-reveal] .hr-tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+[data-hover-reveal] .hr-tags li {
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    white-space: nowrap;
+}
+[data-hover-reveal] .hr-cta { align-self: flex-start; margin-top: 0.25rem; }
+
+/* Garante foco visível nos links/botões internos do overlay */
+[data-hover-reveal] .hr-overlay a:focus-visible,
+[data-hover-reveal] .hr-overlay button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* Respeita prefers-reduced-motion: mostra/esconde sem animação pesada */
+@media (prefers-reduced-motion: reduce) {
+    [data-hover-reveal] .hr-overlay {
+        clip-path: none !important;
+        transition: opacity 120ms ease !important;
+    }
+    [data-hover-reveal] .hr-item {
+        transform: none !important;
+        transition: opacity 120ms ease !important;
+        transition-delay: 0ms !important;
+    }
+}
+
+/* Tema escuro: overlay um pouco mais escuro p/ contraste (já AA no claro) */
+[data-theme="dark"] [data-hover-reveal] .hr-overlay {
+    background: linear-gradient(
+        to top,
+        rgba(5, 22, 29, 0.96) 0%,
+        rgba(5, 22, 29, 0.78) 55%,
+        rgba(5, 22, 29, 0.2) 100%
+    );
+}
+
+/* ============================================================
+   Skeleton Loading / Shimmer — .skeleton
+   Placeholders com brilho (shimmer) que imitam a forma do conteúdo
+   real (linhas de texto, avatares, blocos de imagem) durante
+   carregamento assíncrono. Camada PUROMENTE VISUAL: não altera a
+   lógica de fetch/API.
+
+   Como usar (desacoplado dos dados):
+     1. Marque o conteúdo real com [data-skeleton-content] (ou .skeleton-content).
+     2. Inclua os placeholders .skeleton no mesmo container.
+     3. O desenvolvedor adiciona/remove .is-loading no container NO ponto
+        em que os dados chegam. Sem .is-loading: só o conteúdo real aparece.
+        Com .is-loading: skeletons aparecem (animados) e o conteúdo real some.
+
+   Ex.:
+     <div class="is-loading">                      <- toggle pelo dev
+       <div class="skeleton skeleton--circle" style="width:48px;height:48px"></div>
+       <div class="skeleton skeleton--title" style="width:60%"></div>
+       <div class="skeleton" style="width:100%"></div>
+       <div class="skeleton" style="width:85%"></div>
+       <div data-skeleton-content> ...conteúdo real... </div>
+     </div>
+   ============================================================ */
+.skeleton {
+    display: none;                 /* oculto por padrão (sem .is-loading) */
+    position: relative;
+    min-height: 1em;               /* garante altura mínima em uso simples (só width) */
+    color: transparent !important; /* esconde qualquer texto residual */
+    user-select: none;
+    pointer-events: none;
+    border-radius: 6px;
+    background-color: var(--tp-border);
+    background-image: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.65) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    background-repeat: no-repeat;
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    will-change: background-position;
+}
+
+/* Mostra os skeletons apenas enquanto o container carrega */
+.is-loading .skeleton {
+    display: block;
+}
+.is-loading .skeleton.skeleton--inline,
+.is-loading .skeleton.skeleton--circle {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* Esconde o conteúdo real durante o carregamento */
+.is-loading [data-skeleton-content],
+.is-loading .skeleton-content {
+    display: none !important;
+}
+
+/* Corpo de skeleton dos KPIs do dashboard: visível só durante .is-loading */
+.kpi-skeleton { display: none; }
+.is-loading .kpi-skeleton { display: flex; }
+
+/* Formas/variantes (dimensione via style inline ou utilitários) */
+.skeleton--text   { min-height: 0.85em; margin: 0.35em 0; }
+.skeleton--title  { min-height: 1.15em; margin: 0.5em 0 0.7em; font-weight: 600; }
+.skeleton--circle { border-radius: 50%; min-height: 1em; }
+.skeleton--img    { min-height: 120px; border-radius: 0.5rem; }
+.skeleton--btn    { min-height: 2.25rem; border-radius: 0.4rem; }
+
+/* Linhas de texto agrupadas (espaçamento uniforme) */
+.skeleton-lines { display: flex; flex-direction: column; gap: 0.5rem; }
+.skeleton-lines .skeleton { margin: 0; }
+/* Deixa a última linha de um parágrafo menor (efeito mais natural) */
+.skeleton-lines .skeleton:last-child { width: 65%; }
+
+@keyframes shimmer {
+    0%   { background-position: -150% 0; }
+    100% { background-position: 150% 0; }
+}
+
+/* Tema escuro: ajusta o brilho para o fundo escuro */
+[data-theme="dark"] .skeleton {
+    background-color: #233641;
+    background-image: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.12) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+}
+
+/* Respeita prefers-reduced-motion: sem deslocamento; leve pulso de opacidade */
+@media (prefers-reduced-motion: reduce) {
+    .skeleton {
+        animation: none;
+        background-image: none;
+        background-color: var(--tp-border);
+        opacity: 0.7;
+    }
+    [data-theme="dark"] .skeleton {
+        background-color: #233641;
+    }
+}
+
+/* ============================================================
+   Typewriter — [data-typewriter]
+   Máquina de escrever que revela caractere a caractere, com loop
+   de múltiplas frases e efeito de "apagar" reverso.
+
+   O texto COMPLETO fica sempre no DOM para SEO/leitores de tela:
+   o JS move o conteúdo original para um <span> visualmente oculto
+   (.typewriter__sr) e cria um span visual (aria-hidden) que recebe
+   a digitação. Se o JS falhar, o texto real permanece visível.
+
+   Atributos:
+     data-typewriter-words   -> JSON array de frases ["F1","F2"]
+     data-typewriter-speed   -> ms por caractere (padrão 70)
+     data-typewriter-pause   -> ms de pausa ao fim de cada frase (1500)
+     data-typewriter-delete-speed -> ms por caractere ao apagar (speed/2)
+
+   O cursor pisca via @keyframes (independente do JS).
+   ============================================================ */
+.typewriter__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.typewriter__visual {
+    white-space: pre-wrap;   /* preserva espaços e permite quebra */
+}
+
+.typewriter__cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 2px;
+    background: currentColor;
+    vertical-align: -0.18em;
+    /* piscar via CSS, separado da lógica de digitação (JS) */
+    animation: tw-blink 1.06s step-end infinite;
+    will-change: opacity;
+}
+
+@keyframes tw-blink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0; }
+}
+
+/* Reduced motion: sem piscar (cursor fixo) — a digitação já é estática */
+@media (prefers-reduced-motion: reduce) {
+    .typewriter__cursor {
+        animation: none;
+    }
+}
+
+/* ============================================================
+   Split Text Reveal — [data-split-text] + splitText()
+   Revela o texto dividindo-o em unidades (caracteres, palavras ou
+   linhas), cada uma com stagger de 20–40ms + leve deslocamento
+   vertical (translateY) e fade. Disparado via IntersectionObserver.
+
+   Função global:  splitText(element, { by: 'chars'|'words'|'lines' })
+     - Envolve cada unidade num <span class="split-unit">.
+     - Preserva espaços (white-space: pre nos spans).
+     - Define aria-label com o TEXTO COMPLETO no elemento pai e
+       aria-hidden="true" nos spans internos (evita leitura
+       fragmentada por leitores de tela).
+
+   Auto-init: elementos com [data-split-text] são divididos no load
+   e revelados ao entrar na viewport. Para uso manual, chame
+   splitText(el, {by}) e adicione .is-revealed quando quiser animar.
+
+   O estado oculto só existe com a classe .split-ready (colocada pelo
+   JS), então se o JS falhar o texto permanece visível.
+   ============================================================ */
+.split-unit {
+    display: inline-block;
+    white-space: pre;               /* preserva espaços entre unidades */
+    transition: opacity 0.6s ease,
+                transform 0.6s var(--split-ease, cubic-bezier(0.22, 1, 0.36, 1));
+    transition-delay: calc(var(--i, 0) * var(--split-stagger, 30ms));
+    will-change: opacity, transform;
+}
+
+.split-unit--line { display: block; }
+
+/* Oculto até revelar (somente quando o JS preparou o elemento) */
+.split-text.split-ready .split-unit {
+    opacity: 0;
+    transform: translateY(0.5em);
+}
+.split-text.split-ready.is-revealed .split-unit {
+    opacity: 1;
+    transform: none;
+}
+
+/* Em divisão por linhas, as palavras internas NÃO animam isoladamente
+   (apenas o bloco de linha anima); elas herdam opacidade/transform. */
+.split-unit--word {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .split-text.split-ready .split-unit {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+/* ============================================================
+   Texto com Gradiente Animado — .gradient-text
+   Gradiente em movimento contínuo sobre o texto, via
+   background-clip: text + animação de background-position.
+
+   Configurável via CSS custom properties:
+     --gradient-colors : o linear-gradient completo (cores/ângulo)
+     --gradient-speed  : duração do loop (ex.: 6s)
+
+   Ex.:
+     <h1 class="gradient-text">Tesouraria Pro</h1>
+     <h1 class="gradient-text" style="--gradient-colors:
+          linear-gradient(90deg,#ff7a18,#af002d,#319197);
+          --gradient-speed: 4s">Destaque</h1>
+
+   - Fallback de cor sólida via @supports (se background-clip:text
+     não for suportado, o texto usa a cor sólida --tp-primary).
+   - Animação pausada em prefers-reduced-motion (gradiente estático).
+   ============================================================ */
+.gradient-text {
+    --gradient-colors: linear-gradient(
+        90deg,
+        var(--tp-accent) 0%,
+        var(--tp-primary) 50%,
+        var(--tp-accent) 100%
+    );
+    --gradient-speed: 6s;
+
+    /* Cor sólida de fallback (sobreposta quando há suporte ao clip) */
+    color: var(--tp-primary);
+}
+
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+    .gradient-text {
+        background-image: var(--gradient-colors);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        animation: gradient-pan var(--gradient-speed) linear infinite;
+        will-change: background-position;
+    }
+}
+
+@keyframes gradient-pan {
+    0%   { background-position: 0% center; }
+    100% { background-position: 200% center; }
+}
+
+/* Preset de marca (três tons petróleo/teal) — só p/ conveniência */
+.gradient-text--brand {
+    --gradient-colors: linear-gradient(
+        90deg,
+        #2a9d8f 0%,
+        #0d3b4c 50%,
+        #4fc4b6 75%,
+        #0d3b4c 100%
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gradient-text {
+        animation: none;
+    }
+}
+
+/* ============================================================
+   Highlight de Texto ao Scroll — <mark data-highlight>
+   Marca-texto/sublinhado que "se desenha" progressivamente (de 0% a
+   100% de largura) quando o trecho entra na viewport, via
+   IntersectionObserver + transição de background-size.
+
+   - Efeito PURO decorativo: usa o background do próprio <mark>
+     (sempre atrás do texto), nunca altera o texto, sua seleção ou
+     a leitura por leitores de tela (o atributo data-highlight é
+     ignorado por AT e o texto real permanece intacto).
+   - O estado "não desenhado" existe só com a classe .highlight-ready
+     (colocada pelo JS); sem JS o destaque aparece completo.
+   - Variantes: padrão = marca-texto (banda inferior);
+     data-highlight="underline" = traço fino embaixo.
+
+   Configurável: --highlight-color (gradiente/cor) e --highlight-speed.
+   ============================================================ */
+mark[data-highlight] {
+    --highlight-color: linear-gradient(
+        120deg,
+        rgba(42, 157, 143, 0.45),
+        rgba(79, 196, 182, 0.45)
+    );
+    --highlight-speed: 600ms;
+    --highlight-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    background-color: transparent;          /* remove amarelo padrão do <mark> */
+    color: inherit;
+    padding: 0 0.12em;
+    border-radius: 2px;
+
+    /* Marca-texto: banda na parte inferior do texto */
+    background-image: var(--highlight-color);
+    background-repeat: no-repeat;
+    background-position: 0 0.12em;
+    background-size: 100% 0.55em;           /* visível por padrão (sem JS) */
+}
+
+mark[data-highlight="underline"] {
+    background-position: 0 100%;
+    background-size: 100% 0.16em;
+}
+
+/* Escondido até revelar (só com .highlight-ready do JS) */
+mark[data-highlight].highlight-ready {
+    background-size: 0% 0.55em;
+    transition: background-size var(--highlight-speed) var(--highlight-ease);
+    will-change: background-size;
+}
+mark[data-highlight="underline"].highlight-ready {
+    background-size: 0% 0.16em;
+}
+
+mark[data-highlight].highlight-ready.is-highlighted {
+    background-size: 100% 0.55em;
+}
+mark[data-highlight="underline"].highlight-ready.is-highlighted {
+    background-size: 100% 0.16em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* Sem animação: mostra o destaque completo (sem "desenhar") */
+    mark[data-highlight].highlight-ready {
+        background-size: 100% 0.55em;
+        transition: none;
+    }
+    mark[data-highlight="underline"].highlight-ready {
+        background-size: 100% 0.16em;
+    }
+}
+
+/* ============================================================
+   Tooltips Inteligentes — [data-tooltip] (tooltip.js)
+   fade + leve translação (6px) na direção oposta ao posicionamento;
+   auto-posicionamento via getBoundingClientRect() com flip na borda.
+   ============================================================ */
+.tp-tooltip {
+    position: fixed;
+    z-index: 1090;
+    max-width: 260px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    background: var(--tp-primary);
+    color: #fff;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(13, 59, 76, 0.22);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    will-change: transform, opacity;
+}
+
+/* Estado de saída (offset na direção oposta ao posicionamento) */
+.tp-tooltip.tp-tip--top    { transform: translateY(6px); }
+.tp-tooltip.tp-tip--bottom { transform: translateY(-6px); }
+.tp-tooltip.tp-tip--left   { transform: translateX(6px); }
+.tp-tooltip.tp-tip--right  { transform: translateX(-6px); }
+
+/* Visível: desliza até a posição final */
+.tp-tooltip.is-visible { opacity: 1; }
+.tp-tooltip.is-visible.tp-tip--top,
+.tp-tooltip.is-visible.tp-tip--bottom { transform: translateY(0); }
+.tp-tooltip.is-visible.tp-tip--left,
+.tp-tooltip.is-visible.tp-tip--right  { transform: translateX(0); }
+
+/* Seta indicativa (opcional, decorativa) */
+.tp-tooltip::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--tp-primary);
+    transform: rotate(45deg);
+}
+.tp-tooltip.tp-tip--top::after {
+    bottom: -4px; left: 50%; margin-left: -4px;
+}
+.tp-tooltip.tp-tip--bottom::after {
+    top: -4px; left: 50%; margin-left: -4px;
+}
+.tp-tooltip.tp-tip--left::after {
+    right: -4px; top: 50%; margin-top: -4px;
+}
+.tp-tooltip.tp-tip--right::after {
+    left: -4px; top: 50%; margin-top: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tp-tooltip {
+        transform: none !important;
+        transition: opacity 0.12s linear;
+    }
+}
+
+/* ============================================================
+   Sistema de Toasts Animados — showToast() (toast.js)
+   empilha no canto, slide+fade, FLIP ao remover, barra de progresso
+   pausada no hover.
+   ============================================================ */
+.tp-toast-container {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(340px, calc(100vw - 36px));
+    pointer-events: none; /* o container não bloqueia; o toast libera */
+}
+
+.tp-toast {
+    --tp-toast-accent: var(--tp-primary);
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--tp-text);
+    border: 1px solid var(--tp-border);
+    border-left: 4px solid var(--tp-toast-accent);
+    box-shadow: 0 10px 30px rgba(13, 59, 76, 0.18);
+    overflow: hidden;
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateX(120%);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.28s ease;
+    will-change: transform, opacity;
+}
+
+.tp-toast.tp-toast--info    { --tp-toast-accent: var(--tp-primary); }
+.tp-toast.tp-toast--success { --tp-toast-accent: #2a9d8f; }
+.tp-toast.tp-toast--warning { --tp-toast-accent: #e0a32e; }
+.tp-toast.tp-toast--error   { --tp-toast-accent: #d9534f; }
+
+.tp-toast.is-visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.tp-toast.is-leaving {
+    opacity: 0;
+    transform: translateX(120%);
+}
+
+.tp-toast__icon {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--tp-toast-accent);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.tp-toast__body {
+    flex: 1 1 auto;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    padding-top: 1px;
+}
+
+.tp-toast__close {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: var(--tp-text);
+    opacity: 0.55;
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+    border-radius: 6px;
+    transition: opacity 0.15s ease;
+}
+.tp-toast__close:hover,
+.tp-toast__close:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--tp-accent);
+    outline-offset: 2px;
+}
+
+.tp-toast__progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: var(--tp-toast-accent);
+    transform-origin: left center;
+    opacity: 0.7;
+    animation-name: tp-toast-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+.tp-toast:hover .tp-toast__progress {
+    animation-play-state: paused;
+}
+
+@keyframes tp-toast-progress {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tp-toast {
+        transform: none;
+        transition: opacity 0.15s linear;
+    }
+    .tp-toast.is-visible,
+    .tp-toast.is-leaving {
+        transform: none;
+    }
+    .tp-toast__progress {
+        animation: none;
+        display: none;
+    }
+}
+
+/* ============================================================
+   Efeito Confetti / Celebração — triggerConfetti() (confetti.js)
+   canvas fixo, sem interceptar cliques; removido ao terminar.
+   ============================================================ */
+.tp-confetti {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1200;
+}
+
+/* ============================================================
+   Mesh Gradient Animado — .mesh-bg (camada absoluta atrás do conteúdo)
+   blobs radiais em movimento orgânico (blur + mix-blend-mode),
+   posições animadas via @keyframes em transform: translate().
+   Cores configuráveis via --mesh-1..--mesh-6 e --mesh-base.
+   ============================================================ */
+.mesh-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+    --mesh-base: #f3f7f9;
+    --mesh-1: #2a9d8f;
+    --mesh-2: #4fb6c9;
+    --mesh-3: #e9c46a;
+    --mesh-4: #0d3b4c;
+    --mesh-5: #e76f51;
+    --mesh-6: #8ecae6;
+    background: var(--mesh-base);
+}
+
+.mesh-bg::before,
+.mesh-bg::after {
+    content: "";
+    position: absolute;
+    width: 62vmax;
+    height: 62vmax;
+    border-radius: 50%;
+    filter: blur(55px);
+    mix-blend-mode: multiply;
+    opacity: 0.55;
+    will-change: transform;
+}
+
+/* Camada 1 — 3 blobs (movimento próprio, duration/delay distintos) */
+.mesh-bg::before {
+    top: -20vmax;
+    left: -10vmax;
+    background:
+        radial-gradient(circle at 30% 30%, var(--mesh-1) 0%, transparent 60%),
+        radial-gradient(circle at 70% 60%, var(--mesh-3) 0%, transparent 55%),
+        radial-gradient(circle at 50% 85%, var(--mesh-5) 0%, transparent 55%);
+    animation: meshA 19s ease-in-out -3s infinite alternate;
+}
+
+/* Camada 2 — 3 blobs (movimento próprio, duration/delay distintos) */
+.mesh-bg::after {
+    bottom: -22vmax;
+    right: -12vmax;
+    background:
+        radial-gradient(circle at 40% 40%, var(--mesh-4) 0%, transparent 60%),
+        radial-gradient(circle at 65% 70%, var(--mesh-2) 0%, transparent 55%),
+        radial-gradient(circle at 25% 65%, var(--mesh-6) 0%, transparent 55%);
+    animation: meshB 25s ease-in-out -7s infinite alternate;
+}
+
+@keyframes meshA {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(14%, 10%, 0) scale(1.12); }
+    100% { transform: translate3d(-10%, 16%, 0) scale(1.05); }
+}
+@keyframes meshB {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(-16%, -8%, 0) scale(1.14); }
+    100% { transform: translate3d(12%, -14%, 0) scale(1.04); }
+}
+
+/* Tema escuro: base escura e blend aditivo para brilhar */
+[data-theme="dark"] .mesh-bg {
+    --mesh-base: #0b1f29;
+}
+[data-theme="dark"] .mesh-bg::before,
+[data-theme="dark"] .mesh-bg::after {
+    mix-blend-mode: screen;
+    opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* Pausa o movimento e reduz a opacidade (mantém o fundo estático) */
+    .mesh-bg::before,
+    .mesh-bg::after {
+        animation: none;
+        opacity: 0.4;
+    }
+}
+
+/* ============================================================
+   Partículas Interativas (constelação) — #particles-container (particles.js)
+   camada de fundo atrás do conteúdo; o canvas é pointer-events: none.
+   ============================================================ */
+#particles-container {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    /* Cores configuráveis (tripletas rgb) */
+    --tp-particles-line: 42, 157, 143;
+    --tp-particles-dot: 13, 59, 76;
+}
+#particles-container.particles-behind {
+    z-index: -1;
+}
+#particles-container canvas.tp-particles {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* ============================================================
+   Cursor Customizado — #custom-cursor / #custom-cursor-dot (custom-cursor.js)
+   ativo só em ponteiro fino; o nativo some enquanto has-custom-cursor.
+   ============================================================ */
+.has-custom-cursor,
+.has-custom-cursor * {
+    cursor: none !important;
+}
+
+#custom-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--tp-primary);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2000;
+    opacity: 0;
+    transition: opacity 0.2s ease,
+                width 0.2s ease,
+                height 0.2s ease,
+                background-color 0.2s ease,
+                border-color 0.2s ease;
+    will-change: transform;
+}
+#custom-cursor.is-visible { opacity: 1; }
+#custom-cursor.is-hover {
+    width: 46px;
+    height: 46px;
+    background: rgba(42, 157, 143, 0.12);
+    border-color: var(--tp-accent);
+}
+
+#custom-cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    background: var(--tp-primary);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 2001;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    will-change: transform;
+}
+#custom-cursor-dot.is-visible { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+    #custom-cursor,
+    #custom-cursor-dot {
+        transition: opacity 0.2s linear;
+    }
+}
+
+/* ============================================================
+   Preloader / Tela de Intro — #preloader (preloader.js)
+   logo SVG desenhando via stroke-dashoffset + marca fade/scale;
+   some suave no window.load e é removido do DOM ao final.
+   ============================================================ */
+body.preloader-active {
+    overflow: hidden;
+}
+
+#preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--tp-primary), #0a2c39);
+    color: #fff;
+    opacity: 1;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+#preloader.is-leaving {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.preloader-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+}
+
+.preloader-logo {
+    color: #fff;
+    overflow: visible;
+}
+
+.preloader-ring {
+    transform-origin: center;
+    stroke-dasharray: 326.73;     /* 2πr (r=52) */
+    stroke-dashoffset: 326.73;
+    animation: preloaderDraw 1.5s ease forwards;
+}
+.preloader-coin {
+    transform-origin: center;
+    stroke-dasharray: 163.36;     /* 2πr (r=26) */
+    stroke-dashoffset: 163.36;
+    animation: preloaderDraw 0.8s ease 0.7s forwards;
+}
+.preloader-t {
+    transform-origin: center;
+    stroke-dasharray: 64;
+    stroke-dashoffset: 64;
+    animation: preloaderDraw 0.7s ease 1s forwards;
+}
+@keyframes preloaderDraw {
+    to { stroke-dashoffset: 0; }
+}
+
+.preloader-brand {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    animation: preloaderFade 0.6s ease 0.5s forwards;
+}
+.preloader-sub {
+    font-size: 0.85rem;
+    opacity: 0;
+    animation: preloaderFade 0.6s ease 0.85s forwards;
+}
+@keyframes preloaderFade {
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #preloader { transition: opacity 0.3s linear; }
+    .preloader-ring,
+    .preloader-coin,
+    .preloader-t { stroke-dashoffset: 0; animation: none; }
+    .preloader-brand,
+    .preloader-sub { opacity: 1; transform: none; animation: none; }
+}
+
+/* ============================================================
+   Floating Labels + Validação Animada — .tp-float (validation.js)
+   - Label sobe/diminui via CSS puro (:focus / :not(:placeholder-shown))
+   - Validação reage ao estado real (:user-valid/:user-invalid, .is-valid/
+     .is-invalid e was-validated) — borda, ícone (fade-scale) e mensagem
+     (slide+fade). A lógica de validação NÃO é duplicada.
+   ============================================================ */
+.tp-float {
+    position: relative;
+    margin-bottom: 1rem;
+    --tp-float-label: 0.78;                 /* escala do label flutuante */
+    --tp-float-label-color: var(--tp-accent);
+}
+.tp-float-control {
+    position: relative;
+}
+
+.tp-float input,
+.tp-float textarea,
+.tp-float select {
+    display: block;
+    width: 100%;
+    padding: 1.625rem 2.6rem 0.625rem 0.9rem;
+    border: 1px solid var(--tp-border);
+    border-radius: 0.5rem;
+    background-color: #fff;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--tp-text);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.tp-float textarea { resize: vertical; min-height: 6rem; }
+
+.tp-float label {
+    position: absolute;
+    top: 0;
+    left: 0.9rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    color: var(--tp-text-muted);
+    pointer-events: none;
+    transform-origin: left center;
+    transition: transform 0.18s ease, color 0.18s ease;
+}
+
+/* Label flutuante (input/textarea) — CSS puro, sem JS */
+.tp-float input:focus ~ label,
+.tp-float input:not(:placeholder-shown) ~ label,
+.tp-float textarea:focus ~ label,
+.tp-float textarea:not(:placeholder-shown) ~ label {
+    transform: translateY(-0.6rem) scale(var(--tp-float-label));
+    color: var(--tp-float-label-color);
+}
+
+/* Select: sempre flutuante (sempre há opção selecionada) */
+.tp-float select ~ label {
+    transform: translateY(-0.6rem) scale(var(--tp-float-label));
+    color: var(--tp-float-label-color);
+}
+.tp-float input:focus ~ label,
+.tp-float textarea:focus ~ label,
+.tp-float select:focus ~ label {
+    color: var(--tp-accent);
+}
+
+/* Botão de ação dentro do campo (ex.: mostrar senha) */
+.tp-float-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: var(--tp-text-muted);
+    cursor: pointer;
+    padding: 0.3rem;
+    border-radius: 6px;
+    line-height: 1;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+.tp-float-toggle:hover { color: var(--tp-primary); }
+.tp-float-toggle:focus-visible {
+    outline: 2px solid var(--tp-accent);
+    outline-offset: 2px;
+}
+
+/* ---- Estados de validação (borda) ---- */
+.tp-float input:user-valid,
+.tp-float textarea:user-valid,
+.tp-float select:user-valid,
+.tp-float input.is-valid,
+.tp-float textarea.is-valid,
+.tp-float select.is-valid {
+    border-color: #2a9d8f;
+    box-shadow: 0 0 0 0.15rem rgba(42, 157, 143, 0.15);
+}
+.tp-float input:user-invalid,
+.tp-float textarea:user-invalid,
+.tp-float select:user-invalid,
+.tp-float input.is-invalid,
+.tp-float textarea.is-invalid,
+.tp-float select.is-invalid,
+form.was-validated .tp-float input:invalid,
+form.was-validated .tp-float textarea:invalid,
+form.was-validated .tp-float select:invalid {
+    border-color: #d9534f;
+    box-shadow: 0 0 0 0.15rem rgba(217, 83, 79, 0.15);
+}
+
+/* ---- Ícone check/erro (fade-scale via ::after) ---- */
+.tp-float-control::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0.9rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0;
+    transform: translateY(-50%) scale(0.5);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+}
+.tp-float-control:has(input:user-valid)::after,
+.tp-float-control:has(textarea:user-valid)::after,
+.tp-float-control:has(input.is-valid)::after,
+.tp-float-control:has(textarea.is-valid)::after {
+    content: "\2713";
+    background: #2a9d8f;
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+}
+.tp-float-control:has(input:user-invalid)::after,
+.tp-float-control:has(textarea:user-invalid)::after,
+.tp-float-control:has(input.is-invalid)::after,
+.tp-float-control:has(textarea.is-invalid)::after,
+form.was-validated .tp-float-control:has(input:invalid)::after,
+form.was-validated .tp-float-control:has(textarea:invalid)::after {
+    content: "!";
+    background: #d9534f;
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+}
+/* Quando há botão de ação, desloca o ícone para a esquerda dele */
+.tp-float--toggle .tp-float-control::after { right: 2.9rem; }
+
+/* ---- Mensagem de erro (slide+fade) ---- */
+.tp-float-msg {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    color: #d9534f;
+    opacity: 0;
+    transform: translateY(-4px);
+    max-height: 0;
+    overflow: hidden;
+    transition: opacity 0.2s ease, transform 0.2s ease, max-height 0.25s ease;
+}
+.tp-float:has(input:user-invalid) .tp-float-msg,
+.tp-float:has(textarea:user-invalid) .tp-float-msg,
+.tp-float:has(select:user-invalid) .tp-float-msg,
+.tp-float:has(input.is-invalid) .tp-float-msg,
+.tp-float:has(textarea.is-invalid) .tp-float-msg,
+.tp-float:has(select.is-invalid) .tp-float-msg,
+form.was-validated .tp-float:has(input:invalid) .tp-float-msg,
+form.was-validated .tp-float:has(textarea:invalid) .tp-float-msg,
+form.was-validated .tp-float:has(select:invalid) .tp-float-msg {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tp-float label,
+    .tp-float-control::after,
+    .tp-float-msg {
+        transition: opacity 0.15s linear;
+    }
+    .tp-float-control::after { transform: translateY(-50%) scale(1); }
+}
